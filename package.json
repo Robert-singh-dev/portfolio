@@ -1,17 +1,11 @@
 {
-<<<<<<< HEAD
   "name": "robert-singh-portfolio",
   "version": "1.0.0",
-=======
-  "name": "next-js-learning",
-  "version": "0.1.0",
->>>>>>> 3ee0c96963d42309ff271d1e5899df8e3f9b7987
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-<<<<<<< HEAD
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
@@ -30,26 +24,5 @@
     "@types/react-dom": "^19.1.0",
     "@types/three": "^0.175.0",
     "typescript": "^5.8.2"
-=======
-    "lint": "eslint"
-  },
-  "dependencies": {
-    "gsap": "^3.15.0",
-    "next": "16.2.6",
-    "react": "19.2.4",
-    "react-dom": "19.2.4",
-    "three": "^0.185.1"
-  },
-  "devDependencies": {
-    "@tailwindcss/postcss": "^4",
-    "@types/node": "^20",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "@types/three": "^0.185.1",
-    "eslint": "^9",
-    "eslint-config-next": "16.2.6",
-    "tailwindcss": "^4",
-    "typescript": "^5"
->>>>>>> 3ee0c96963d42309ff271d1e5899df8e3f9b7987
   }
 }
