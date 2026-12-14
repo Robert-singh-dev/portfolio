@@ -54,17 +54,21 @@ export default function Experience() {
       maxShift = Math.max(0, timeline.scrollHeight - viewport.clientHeight);
     }
 
-    function applyProgress(progress: number) {
+    function applyProgress(progress: number, shouldTranslate: boolean) {
       if (!lineFill || !viewport || !timeline) return;
       const clamped = Math.max(0, Math.min(1, progress));
       lineFill.style.transform = `scaleY(${clamped})`;
 
-      const tipY = startY + clamped * totalHeight;
-      const anchorY = viewport.clientHeight * 0.44;
-      const rawShift = Math.max(0, tipY - anchorY);
-      const endShift = maxShift * Math.pow(clamped, 1.35);
-      const shiftY = Math.min(maxShift, Math.max(rawShift, endShift));
-      timeline.style.transform = `translate3d(0,${-shiftY}px,0)`;
+      if (shouldTranslate) {
+        const tipY = startY + clamped * totalHeight;
+        const anchorY = viewport.clientHeight * 0.44;
+        const rawShift = Math.max(0, tipY - anchorY);
+        const endShift = maxShift * Math.pow(clamped, 1.35);
+        const shiftY = Math.min(maxShift, Math.max(rawShift, endShift));
+        timeline.style.transform = `translate3d(0,${-shiftY}px,0)`;
+      } else {
+        timeline.style.transform = "";
+      }
 
       thresholds.forEach((threshold, index) => {
         const reached = index === 0 || clamped >= threshold - 0.002;
@@ -81,38 +85,54 @@ export default function Experience() {
         ctx = null;
       }
 
-      timeline.style.transform = "translate3d(0,0,0)";
+      const isMobile = window.innerWidth <= 960;
+      timeline.style.transform = isMobile ? "" : "translate3d(0,0,0)";
       measure();
 
       const proxy = { p: 0 };
       const pinDistance = Math.max(1150, items.length * 420);
 
       ctx = gsap.context(() => {
-        applyProgress(0);
+        applyProgress(0, !isMobile);
 
         gsap.to(proxy, {
           p: 1,
           ease: "none",
           onUpdate: () => {
-            applyProgress(proxy.p);
+            applyProgress(proxy.p, !isMobile);
           },
-          scrollTrigger: {
-            trigger: section,
-            start: "top top",
-            end: `+=${pinDistance}`,
-            pin: true,
-            pinSpacing: true,
-            scrub: true,
-            anticipatePin: 1,
-            invalidateOnRefresh: true,
-            onRefreshInit: () => {
-              timeline.style.transform = "translate3d(0,0,0)";
-              measure();
-            },
-            onRefresh: () => {
-              applyProgress(proxy.p);
-            },
-          },
+          scrollTrigger: isMobile
+            ? {
+                trigger: timeline,
+                start: "top 75%",
+                end: "bottom 75%",
+                scrub: true,
+                invalidateOnRefresh: true,
+                onRefreshInit: () => {
+                  timeline.style.transform = "";
+                  measure();
+                },
+                onRefresh: () => {
+                  applyProgress(proxy.p, false);
+                },
+              }
+            : {
+                trigger: section,
+                start: "top top",
+                end: `+=${pinDistance}`,
+                pin: true,
+                pinSpacing: true,
+                scrub: true,
+                anticipatePin: 1,
+                invalidateOnRefresh: true,
+                onRefreshInit: () => {
+                  timeline.style.transform = "translate3d(0,0,0)";
+                  measure();
+                },
+                onRefresh: () => {
+                  applyProgress(proxy.p, true);
+                },
+              },
         });
       }, section);
 

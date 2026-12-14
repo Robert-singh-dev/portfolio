@@ -8,7 +8,7 @@ export interface SkillDefinition {
   cls?: string;
 }
 
-export interface SkillCategoryAccordion {
+export interface SkillCategoryItem {
   id: SkillCategory;
   panelId: string;
   index: string;
@@ -144,7 +144,7 @@ export const SKILLS: SkillDefinition[] = [
   },
 ];
 
-export const SKILL_CATEGORIES: SkillCategoryAccordion[] = [
+export const SKILL_CATEGORIES: SkillCategoryItem[] = [
   {
     id: "frontend",
     panelId: "skillsPanelFrontend",
