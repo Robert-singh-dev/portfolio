@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import Matter from "matter-js";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
   SKILL_CATEGORIES,
   SKILLS,
@@ -26,9 +25,10 @@ interface CardItem {
 export default function Skills() {
   const skillsBoxRef = useRef<HTMLDivElement | null>(null);
   const arenaRef = useRef<HTMLDivElement | null>(null);
-  const accordionRef = useRef<HTMLDivElement | null>(null);
 
-  const [openCategory, setOpenCategory] = useState<SkillCategory | null>(null);
+  const [activeCategory, setActiveCategory] = useState<SkillCategory | null>(
+    null,
+  );
   const [pinnedCategory, setPinnedCategory] = useState<SkillCategory | null>(
     null,
   );
@@ -38,10 +38,10 @@ export default function Skills() {
     null,
   );
 
-  // Sync accordion filter state with Matter.js simulation
+  // Sync selected/hovered category filter with Matter.js simulation
   useEffect(() => {
-    setSkillFilterRef.current?.(openCategory);
-  }, [openCategory]);
+    setSkillFilterRef.current?.(activeCategory);
+  }, [activeCategory]);
 
   // Clear pending hover timeout on unmount
   useEffect(() => {
@@ -53,56 +53,12 @@ export default function Skills() {
   useEffect(() => {
     const skillsBox = skillsBoxRef.current;
     const arena = arenaRef.current;
-    const accordion = accordionRef.current;
     if (!skillsBox || !arena) return;
 
     const cardElements = Array.from(
       arena.querySelectorAll<HTMLElement>(".skill-body"),
     );
-    let activeFilter: SkillCategory | null = openCategory;
-
-    /**
-     * Locks #skillsBox height on desktop (> 960px) to the initial collapsed height
-     * of the 3 closed accordion rows so expanding an accordion does not stretch the box.
-     */
-    function syncCollapsedBoxHeight() {
-      if (!skillsBox || !accordion) return;
-      if (window.innerWidth <= 960) {
-        skillsBox.style.removeProperty("--skills-box-h");
-        return;
-      }
-
-      const accItems = Array.from(
-        accordion.querySelectorAll<HTMLElement>(".skills-acc-item"),
-      );
-      if (!accItems.length) return;
-
-      const accStyle = window.getComputedStyle(accordion);
-      const gap = parseFloat(accStyle.rowGap || accStyle.gap || "12") || 12;
-
-      let closedHeight = 0;
-      accItems.forEach((item, idx) => {
-        const trigger = item.querySelector<HTMLElement>(".skills-acc-trigger");
-        const itemStyle = window.getComputedStyle(item);
-        const bTop = parseFloat(itemStyle.borderTopWidth) || 0;
-        const bBot = parseFloat(itemStyle.borderBottomWidth) || 0;
-        closedHeight +=
-          (trigger ? trigger.getBoundingClientRect().height : 0) + bTop + bBot;
-        if (idx > 0) closedHeight += gap;
-      });
-
-      if (closedHeight > 0) {
-        skillsBox.style.setProperty(
-          "--skills-box-h",
-          `${Math.round(closedHeight)}px`,
-        );
-      }
-    }
-
-    syncCollapsedBoxHeight();
-    if (document.fonts?.ready) {
-      document.fonts.ready.then(syncCollapsedBoxHeight);
-    }
+    let activeFilter: SkillCategory | null = activeCategory;
 
     const {
       Engine,
@@ -543,7 +499,6 @@ export default function Skills() {
     function wakeSimulation() {
       calmFrames = 0;
       if (!hasSpawned) {
-        syncCollapsedBoxHeight();
         syncBoxSize();
         spawnCardsIfNeeded();
       }
@@ -739,16 +694,12 @@ export default function Skills() {
     };
 
     const onWindowResize = () => {
-      syncCollapsedBoxHeight();
       syncBoxSize();
     };
 
-    const onAccordionTransitionEnd = (e: TransitionEvent) => {
-      if (e.propertyName === "grid-template-rows") {
-        ScrollTrigger.refresh();
-        window.__lenis?.resize();
-      }
-    };
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(syncBoxSize);
+    }
 
     skillsBox.addEventListener("pointerdown", onPointerDown);
     window.addEventListener("pointermove", onWindowPointerMove);
@@ -761,12 +712,10 @@ export default function Skills() {
     window.addEventListener("blur", onWindowBlur);
     document.addEventListener("visibilitychange", onVisibilityChange);
     window.addEventListener("resize", onWindowResize);
-    accordion?.addEventListener("transitionend", onAccordionTransitionEnd);
 
     let resizeObserver: ResizeObserver | null = null;
     if ("ResizeObserver" in window) {
       resizeObserver = new ResizeObserver(() => {
-        syncCollapsedBoxHeight();
         syncBoxSize();
       });
       resizeObserver.observe(skillsBox);
@@ -814,7 +763,6 @@ export default function Skills() {
       window.removeEventListener("blur", onWindowBlur);
       document.removeEventListener("visibilitychange", onVisibilityChange);
       window.removeEventListener("resize", onWindowResize);
-      accordion?.removeEventListener("transitionend", onAccordionTransitionEnd);
 
       for (const el of cardElements) {
         el.style.transform = "";
@@ -825,39 +773,52 @@ export default function Skills() {
     };
   }, []);
 
-  const handleItemPointerEnter = (
-    e: React.PointerEvent<HTMLDivElement>,
+  const handleTabPointerEnter = (
+    e: React.PointerEvent<HTMLButtonElement>,
     cat: SkillCategory,
   ) => {
     if (e.pointerType === "touch") return;
     if (hoverTimerRef.current) clearTimeout(hoverTimerRef.current);
     if (suppressedHoverRef.current === cat) return;
     suppressedHoverRef.current = null;
-    setOpenCategory(cat);
+    setActiveCategory(cat);
   };
 
-  const handleTriggerClick = (cat: SkillCategory) => {
+  const handleTabClick = (cat: SkillCategory) => {
     if (hoverTimerRef.current) clearTimeout(hoverTimerRef.current);
     if (pinnedCategory === cat) {
       setPinnedCategory(null);
       suppressedHoverRef.current = cat;
-      setOpenCategory(null);
+      setActiveCategory(null);
     } else {
       setPinnedCategory(cat);
       suppressedHoverRef.current = null;
-      setOpenCategory(cat);
+      setActiveCategory(cat);
     }
   };
 
-  const handleAccordionPointerLeave = (
+  const handleClearFilter = () => {
+    if (hoverTimerRef.current) clearTimeout(hoverTimerRef.current);
+    setPinnedCategory(null);
+    suppressedHoverRef.current = null;
+    setActiveCategory(null);
+  };
+
+  const handleExplorerPointerLeave = (
     e: React.PointerEvent<HTMLDivElement>,
   ) => {
     if (e.pointerType === "touch") return;
     if (hoverTimerRef.current) clearTimeout(hoverTimerRef.current);
     hoverTimerRef.current = setTimeout(() => {
       suppressedHoverRef.current = null;
-      setOpenCategory(pinnedCategory);
+      setActiveCategory(pinnedCategory);
     }, 120);
+  };
+
+  const handleExplorerKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === "Escape" && (pinnedCategory || activeCategory)) {
+      handleClearFilter();
+    }
   };
 
   return (
@@ -877,7 +838,7 @@ export default function Skills() {
               >
                 {SKILLS.map((skill) => {
                   const isFilteredOut = Boolean(
-                    openCategory && skill.category !== openCategory,
+                    activeCategory && skill.category !== activeCategory,
                   );
                   return (
                     <div
@@ -904,59 +865,136 @@ export default function Skills() {
           </div>
 
           <div
-            className="skills-accordion"
-            id="skillsAccordion"
-            ref={accordionRef}
-            role="region"
-            aria-label="Skill categories"
-            onPointerLeave={handleAccordionPointerLeave}
+            className="skills-explorer"
+            id="skillsExplorer"
+            onPointerLeave={handleExplorerPointerLeave}
+            onKeyDown={handleExplorerKeyDown}
           >
-            {SKILL_CATEGORIES.map((category) => {
-              const isOpen = openCategory === category.id;
-              return (
-                <div
-                  key={category.id}
-                  className={`skills-acc-item${isOpen ? " is-open" : ""}`}
-                  data-category={category.id}
-                  onPointerEnter={(e) => handleItemPointerEnter(e, category.id)}
-                >
+            <div
+              className="skills-tabs"
+              role="group"
+              aria-label="Filter skills by category"
+            >
+              {SKILL_CATEGORIES.map((category) => {
+                const isActive = activeCategory === category.id;
+                const isPinned = pinnedCategory === category.id;
+                const [countNum, ...countRest] = category.countLabel.split(" ");
+                return (
                   <button
+                    key={category.id}
                     type="button"
-                    className="skills-acc-trigger"
-                    aria-expanded={isOpen}
+                    className={`skills-tab${isActive ? " is-active" : ""}${isPinned ? " is-pinned" : ""}`}
+                    data-category={category.id}
+                    aria-pressed={isPinned}
                     aria-controls={category.panelId}
-                    onClick={() => handleTriggerClick(category.id)}
+                    onPointerEnter={(e) =>
+                      handleTabPointerEnter(e, category.id)
+                    }
+                    onClick={() => handleTabClick(category.id)}
                   >
-                    <span className="skills-acc-title-wrap">
-                      <span className="skills-acc-index">{category.index}</span>
-                      <span className="skills-acc-title">{category.title}</span>
-                    </span>
-                    <span className="skills-acc-meta">
-                      <span className="skills-acc-count">
-                        {category.countLabel}
+                    <span className="skills-tab-top">
+                      <span className="skills-tab-index">{category.index}</span>
+                      <span className="skills-tab-count">
+                        {countNum}
+                        {countRest.length > 0 && (
+                          <span className="skills-tab-count-unit">
+                            {" "}
+                            {countRest.join(" ")}
+                          </span>
+                        )}
                       </span>
-                      <span className="skills-acc-icon" aria-hidden="true" />
                     </span>
+                    <span className="skills-tab-title">{category.title}</span>
                   </button>
-                  <div
-                    className="skills-acc-panel"
-                    id={category.panelId}
-                    aria-hidden={!isOpen}
-                  >
-                    <div className="skills-acc-panel-inner">
-                      <div className="skills-acc-body">
-                        <p className="skills-acc-desc">{category.description}</p>
-                        <ul className="skills-acc-tags">
-                          {category.tags.map((tag) => (
-                            <li key={tag}>{tag}</li>
-                          ))}
-                        </ul>
-                      </div>
+                );
+              })}
+            </div>
+
+            <div
+              className="skills-detail-card"
+              role="region"
+              aria-label="Skill category details"
+              aria-live="polite"
+            >
+              <div className="skills-detail-stage">
+                <div
+                  className={`skills-detail-panel${activeCategory === null ? " is-active" : ""}`}
+                  id="skillsPanelAll"
+                  aria-hidden={activeCategory !== null}
+                >
+                  <div className="skills-detail-head">
+                    <span className="skills-detail-kicker">
+                      <span className="skills-detail-idx">00</span>
+                      <span className="skills-detail-title">Full Stack</span>
+                    </span>
+                    <div className="skills-detail-actions">
+                      <span className="skills-detail-badge">
+                        {SKILLS.length} Skills
+                      </span>
                     </div>
                   </div>
+                  <p className="skills-detail-desc">
+                    End-to-end capabilities spanning semantic frontend
+                    interfaces, custom WordPress &amp; Node.js backends, and
+                    cloud deployment. Hover or select a category above to filter
+                    and inspect.
+                  </p>
+                  <ul className="skills-detail-tags">
+                    {SKILL_CATEGORIES.map((category) => (
+                      <li key={category.id}>
+                        {category.title} &middot; {category.tags.length}
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-              );
-            })}
+
+                {SKILL_CATEGORIES.map((category) => {
+                  const isActive = activeCategory === category.id;
+                  const isPinned = pinnedCategory === category.id;
+                  return (
+                    <div
+                      key={category.id}
+                      className={`skills-detail-panel${isActive ? " is-active" : ""}`}
+                      id={category.panelId}
+                      aria-hidden={!isActive}
+                    >
+                      <div className="skills-detail-head">
+                        <span className="skills-detail-kicker">
+                          <span className="skills-detail-idx">
+                            {category.index}
+                          </span>
+                          <span className="skills-detail-title">
+                            {category.title}
+                          </span>
+                        </span>
+                        <div className="skills-detail-actions">
+                          <button
+                            type="button"
+                            className={`skills-reset-btn${isPinned ? " is-visible" : ""}`}
+                            onClick={handleClearFilter}
+                            tabIndex={isActive && isPinned ? 0 : -1}
+                            aria-hidden={!(isActive && isPinned)}
+                          >
+                            All ({SKILLS.length}) &times;
+                          </button>
+                          <span className="skills-detail-badge">
+                            {category.countLabel}
+                          </span>
+                        </div>
+                      </div>
+                      <p className="skills-detail-desc">
+                        {category.description}
+                      </p>
+                      <ul className="skills-detail-tags">
+                        {category.tags.map((tag) => (
+                          <li key={tag}>{tag}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
           </div>
         </div>
       </div>

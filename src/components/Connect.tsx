@@ -177,7 +177,8 @@ export default function Connect() {
         setErrors({});
         setStatus({
           type: "success",
-          message: "Message sent. Thanks for reaching out — I'll reply shortly.",
+          message:
+            "Message sent. Thanks for reaching out — I'll reply shortly.",
         });
       } else {
         setStatus({
@@ -263,7 +264,7 @@ export default function Connect() {
               </a>
               <a
                 className="connect-social-link"
-                href="https://linkedin.com/in/your-linkedin-handle"
+                href="https://www.linkedin.com/in/robert-singh-w/"
                 target="_blank"
                 rel="noopener noreferrer"
               >
@@ -452,7 +453,9 @@ export default function Connect() {
                     setErrors((prev) => ({ ...prev, message: false }));
                   }}
                 />
-                <span className="field-error">Please enter a short message.</span>
+                <span className="field-error">
+                  Please enter a short message.
+                </span>
               </div>
 
               <div
@@ -471,7 +474,9 @@ export default function Connect() {
               </div>
 
               <div className="form-actions">
-                <span className="form-note">Direct delivery &mdash; no spam.</span>
+                <span className="form-note">
+                  Direct delivery &mdash; no spam.
+                </span>
                 <button
                   type="submit"
                   className="submit-btn"
