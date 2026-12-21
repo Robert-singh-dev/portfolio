@@ -7,6 +7,7 @@ import { EXPERIENCE_ITEMS, RESUME_URL } from "@/data/portfolio";
 
 export default function Experience() {
   const sectionRef = useRef<HTMLElement | null>(null);
+  const pinStageRef = useRef<HTMLDivElement | null>(null);
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const timelineRef = useRef<HTMLDivElement | null>(null);
   const lineWrapRef = useRef<HTMLDivElement | null>(null);
@@ -14,11 +15,21 @@ export default function Experience() {
 
   useEffect(() => {
     const section = sectionRef.current;
+    const pinStage = pinStageRef.current;
     const viewport = viewportRef.current;
     const timeline = timelineRef.current;
     const lineWrap = lineWrapRef.current;
     const lineFill = lineFillRef.current;
-    if (!section || !viewport || !timeline || !lineWrap || !lineFill) return;
+    if (
+      !section ||
+      !pinStage ||
+      !viewport ||
+      !timeline ||
+      !lineWrap ||
+      !lineFill
+    ) {
+      return;
+    }
 
     const items = Array.from(timeline.querySelectorAll<HTMLElement>(".exp-item"));
     if (!items.length) return;
@@ -77,7 +88,7 @@ export default function Experience() {
     }
 
     function init() {
-      if (!section || !timeline) return;
+      if (!section || !pinStage || !timeline) return;
       gsap.registerPlugin(ScrollTrigger);
 
       if (ctx) {
@@ -117,7 +128,7 @@ export default function Experience() {
                 },
               }
             : {
-                trigger: section,
+                trigger: pinStage,
                 start: "top top",
                 end: `+=${pinDistance}`,
                 pin: true,
@@ -170,7 +181,8 @@ export default function Experience() {
 
   return (
     <section className="experience" id="experience" ref={sectionRef}>
-      <div className="container">
+      <div className="exp-pin-stage" ref={pinStageRef}>
+        <div className="container">
         <h2 className="section-heading">
           <span className="white">Professional</span>{" "}
           <span className="muted">Experience</span>
@@ -238,6 +250,7 @@ export default function Experience() {
             </div>
           </div>
         </div>
+      </div>
       </div>
     </section>
   );

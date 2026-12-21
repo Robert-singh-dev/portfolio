@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
 import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
+import WaterBackground from "@/components/WaterBackground";
+import SmoothScroll from "@/components/SmoothScroll";
+import Header from "@/components/Header";
+import Footer from "@/components/Footer";
 import "./globals.css";
 
 const inter = Inter({
@@ -39,7 +43,13 @@ export default function RootLayout({
       lang="en"
       className={`${inter.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable}`}
     >
-      <body id="top">{children}</body>
+      <body id="top">
+        <WaterBackground />
+        <SmoothScroll />
+        <Header />
+        {children}
+        <Footer />
+      </body>
     </html>
   );
 }

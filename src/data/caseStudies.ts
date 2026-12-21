@@ -1,0 +1,241 @@
+export type TextSegment =
+  | string
+  | { type: "code"; text: string }
+  | { type: "link"; text: string; href: string };
+
+export type RichParagraph = string | TextSegment[];
+
+export interface CaseStudySection {
+  heading: string;
+  paragraphs?: RichParagraph[];
+  bullets?: RichParagraph[];
+}
+
+export interface CaseStudyExample {
+  label: string;
+  title: string;
+  description: string;
+  linkUrl?: string;
+  linkLabel?: string;
+}
+
+export interface CaseStudyPost {
+  slug: string;
+  index: string;
+  category: string;
+  readTime: string;
+  title: string;
+  excerpt: string;
+  tags: string[];
+  intro: string;
+  sections: CaseStudySection[];
+  example?: CaseStudyExample;
+}
+
+export const CASE_STUDY_POSTS: CaseStudyPost[] = [
+  {
+    slug: "custom-wordpress-themes-vs-page-builders",
+    index: "01",
+    category: "Custom Themes",
+    readTime: "3 min read",
+    title:
+      "Why I Build Custom WordPress Themes Instead of Using Page Builders",
+    excerpt:
+      "Page builders get a website online quickly. The trouble can start later, when the business wants the site to be faster, more consistent or easier to maintain.",
+    tags: ["WordPress", "ACF", "PHP"],
+    intro:
+      "Page builders get a website online quickly. You drag, drop and publish. The trouble can start later, when the business wants the site to be faster, more consistent or easier to maintain.",
+    sections: [
+      {
+        heading: "What a custom theme changes",
+        paragraphs: [
+          "A custom theme is built around one business. It includes the layouts and features that site needs, with less of the extra code a general-purpose builder often carries. That gives more control over loading speed and page structure.",
+          "It also changes editing. With Advanced Custom Fields (ACF), the team fills in clear fields for headings, images and text. The design stays intact, even when several people update the site.",
+        ],
+      },
+      {
+        heading: "When a page builder is the better choice",
+        paragraphs: [
+          "A builder makes sense when the budget is small, the deadline is close or the page is temporary. It also suits owners who want to change layouts themselves.",
+          "A custom theme costs more time at the start, and new layouts usually need a developer.",
+        ],
+      },
+      {
+        heading: "My approach",
+        paragraphs: [
+          "I ask three questions: How long will this site be used? Who will edit it? How much will it grow? If it's a long-term business website, I usually recommend a custom theme.",
+        ],
+      },
+    ],
+    example: {
+      label: "In Practice",
+      title: "Custom ACF Themes for Agency & B2B Builds",
+      description:
+        "Across agency builds at Honeycomb and Supercode Design, translating Figma designs into custom themes with Custom Post Types, Taxonomies, WP_Query templates, and structured ACF fields let editors update copy and media safely through form fields—keeping layouts consistent across every page without page-builder bloat.",
+    },
+  },
+  {
+    slug: "reusable-components-for-business-websites",
+    index: "02",
+    category: "Components",
+    readTime: "3 min read",
+    title: "Build Once, Reuse Everywhere: Components for Business Websites",
+    excerpt:
+      "A business website rarely stays the same. Reusable sections let teams launch new services and campaigns faster while keeping every page visually consistent.",
+    tags: ["ACF Flexible", "React", "Next.js"],
+    intro:
+      "A business website rarely stays the same. New services, campaigns and locations all need pages. Designing each one from zero is slow, and the results start to look different from each other.",
+    sections: [
+      {
+        heading: "What a component is",
+        paragraphs: [
+          "A component is a reusable section, such as a hero banner, a service grid, testimonials or a contact block. Each has a set design and editable content. Pages are assembled from these pieces.",
+          "In WordPress, ACF Flexible Content lets editors add and reorder sections. In React and Next.js, each section can be its own component.",
+        ],
+      },
+      {
+        heading: "Why it helps a business",
+        paragraphs: [
+          "New pages take less time because the parts already exist. The design stays consistent. A fix made to a shared component applies wherever it's used.",
+        ],
+      },
+      {
+        heading: "What to watch",
+        paragraphs: [
+          "Components need planning. Too few makes pages look repetitive, while too many options makes editing confusing. Start with the sections the business uses most, then add others when there's a real need.",
+        ],
+      },
+    ],
+    example: {
+      label: "In Practice",
+      title: "ACF Component Generator",
+      description:
+        "Creating multi-section themes with ACF Flexible Content still meant setting up the same PHP template, stylesheet, and JavaScript hook files by hand. Building the ACF Component Generator automated that module scaffolding under a consistent naming convention—cutting repetitive setup work across custom theme builds.",
+      linkUrl: "https://github.com/Robert-singh-dev/acf-component-generator",
+      linkLabel: "View ACF Component Generator",
+    },
+  },
+  {
+    slug: "headless-cms-or-traditional-wordpress",
+    index: "03",
+    category: "Architecture",
+    readTime: "3 min read",
+    title:
+      "Headless CMS or Traditional WordPress: Which Does Your Business Need?",
+    excerpt:
+      "In traditional WordPress, one system stores and displays your website. In a headless setup, WordPress manages content while Next.js handles the frontend via API.",
+    tags: ["Headless WP", "Next.js", "REST API"],
+    intro:
+      "In traditional WordPress, one system stores your content and displays your website. In a headless setup, WordPress stores the content, and a separate frontend such as Next.js displays it, getting the data through an API.",
+    sections: [
+      {
+        heading: "Why go headless",
+        paragraphs: [
+          "Developers have more freedom over the design and interactions. Pages can be prebuilt or cached for fast loading. The same content can also feed an app or another website. Your team can keep editing in WordPress.",
+        ],
+      },
+      {
+        heading: "What it costs",
+        paragraphs: [
+          "There are two parts to host and maintain. Previews, forms and SEO settings may need extra development, and many plugins that change the public site won't work automatically.",
+        ],
+      },
+      {
+        heading: "Which to choose",
+        paragraphs: [
+          "Traditional WordPress suits most brochure sites and blogs, especially with a limited budget. Headless is worth considering when you need rich interactions, several platforms or more control over performance. It doesn't guarantee a faster site; that depends on how it's built.",
+        ],
+      },
+    ],
+    example: {
+      label: "In Practice",
+      title: "Honeycomb Frontend Migration",
+      description:
+        "Honeycomb Frontend moved a traditional WordPress agency website to a decoupled Next.js and TypeScript frontend deployed on Vercel, keeping WordPress and ACF Flexible Content as the editorial backend. Key challenges included mapping flexible layouts cleanly over the REST API, replacing standard theme image output with next/image, and supporting dynamic routes without relying on frontend WordPress plugins.",
+      linkUrl: "https://github.com/Robert-singh-dev/honeycomb-frontend",
+      linkLabel: "View Honeycomb Frontend Repository",
+    },
+  },
+  {
+    slug: "wordpress-security-checks-for-business-websites",
+    index: "04",
+    category: "Security",
+    readTime: "3 min read",
+    title:
+      "WordPress Best Practices: The Security Checks I Use on Business Websites",
+    excerpt:
+      "Security isn't one plugin. Using OWASP guidance to harden setup, logins, forms, data exposure, and ongoing maintenance on production WordPress sites.",
+    tags: ["WordPress", "OWASP", "Security"],
+    intro:
+      "Security isn't one plugin. I use OWASP guidance to check the parts of a WordPress site that matter: code, plugins, logins, forms and server settings.",
+    sections: [
+      {
+        heading: "Secure the setup",
+        bullets: [
+          [
+            "Generate unique ",
+            {
+              type: "link",
+              text: "security keys and salts",
+              href: "https://api.wordpress.org/secret-key/1.1/salt/",
+            },
+            ", add them to ",
+            { type: "code", text: "wp-config.php" },
+            " and keep them private.",
+          ],
+          "Turn off debug mode on the live site.",
+          [
+            "Disable the dashboard file editor with ",
+            { type: "code", text: "define('DISALLOW_FILE_EDIT', true);" },
+            ".",
+          ],
+          "Disable directory listing and remove the WordPress version tag.",
+        ],
+      },
+      {
+        heading: "Protect logins",
+        bullets: [
+          'Use strong passwords and no default "admin" account.',
+          "Limit repeated login attempts and keep error messages generic.",
+          "Change the login address with WPS Hide Login as an extra layer.",
+        ],
+      },
+      {
+        heading: "Test forms and inputs",
+        paragraphs: [
+          "Check contact forms, search, comments and URL parameters for script and SQL injection. Sanitize input, escape output and use prepared database queries. Protect logged-in actions with nonces and permission checks.",
+        ],
+      },
+      {
+        heading: "Protect data",
+        paragraphs: [
+          [
+            "Use HTTPS everywhere, keep secrets out of page source and check that the REST API exposes only public information. Set ",
+            { type: "code", text: "Secure" },
+            ", ",
+            { type: "code", text: "HttpOnly" },
+            " and ",
+            { type: "code", text: "SameSite" },
+            " on sensitive cookies where compatible.",
+          ],
+        ],
+      },
+      {
+        heading: "Maintain the site",
+        paragraphs: [
+          "Update WordPress, themes and plugins, keep tested backups and repeat the checks after major changes.",
+        ],
+      },
+    ],
+    example: {
+      label: "Audit Workflow",
+      title: "OWASP ZAP & Pre-Launch Verification",
+      description:
+        "Before handing off a custom WordPress build, I verify configuration hardening, login protection, form input handling, cookie attributes, and REST API endpoints alongside OWASP ZAP scans—re-testing any open items after plugin updates or major template changes.",
+    },
+  },
+];
+
+export function getCaseStudyPost(slug: string): CaseStudyPost | undefined {
+  return CASE_STUDY_POSTS.find((post) => post.slug === slug);
+}

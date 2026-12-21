@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 import Lenis from "lenis";
 import gsap from "gsap";
@@ -16,6 +17,8 @@ declare global {
  * observation, and smooth anchor navigation across the application.
  */
 export default function SmoothScroll() {
+  const pathname = usePathname();
+
   useEffect(() => {
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
@@ -111,6 +114,30 @@ export default function SmoothScroll() {
       }
     };
   }, []);
+
+  useEffect(() => {
+    const lenis = window.__lenis;
+    const hash = window.location.hash;
+
+    const timer = setTimeout(() => {
+      ScrollTrigger.refresh();
+      lenis?.resize();
+
+      if (hash) {
+        const target = document.querySelector<HTMLElement>(hash);
+        if (target && lenis) {
+          const offset = hash === "#top" || hash === "#experience" ? 0 : -72;
+          lenis.scrollTo(target, { offset, immediate: true });
+        }
+      } else if (lenis) {
+        lenis.scrollTo(0, { immediate: true });
+      } else {
+        window.scrollTo(0, 0);
+      }
+    }, 80);
+
+    return () => clearTimeout(timer);
+  }, [pathname]);
 
   return null;
 }

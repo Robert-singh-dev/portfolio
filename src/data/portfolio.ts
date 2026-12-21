@@ -38,6 +38,7 @@ export const NAV_LINKS: NavLinkItem[] = [
   { href: "#skills", label: "Skills" },
   { href: "#experience", label: "Experience" },
   { href: "#workflow", label: "Workflow" },
+  { href: "#case-studies", label: "Case Studies" },
 ];
 
 export const SKILLS: SkillDefinition[] = [

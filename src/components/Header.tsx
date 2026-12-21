@@ -1,13 +1,23 @@
 "use client";
 
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { NAV_LINKS } from "@/data/portfolio";
 
 export default function Header() {
+  const pathname = usePathname();
+  const isHome = pathname === "/";
+  const isCaseStudies = pathname.startsWith("/case-stud");
+
   const headerRef = useRef<HTMLElement | null>(null);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [activeHref, setActiveHref] = useState<string>("");
+
+  useEffect(() => {
+    setIsMenuOpen(false);
+  }, [pathname]);
 
   useEffect(() => {
     const onScroll = () => {
@@ -32,20 +42,24 @@ export default function Header() {
     document.addEventListener("click", onDocumentClick);
     document.addEventListener("keydown", onKeyDown);
 
-    const sections = Array.from(document.querySelectorAll("section[id]"));
     let observer: IntersectionObserver | null = null;
-    if ("IntersectionObserver" in window && sections.length) {
-      observer = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (!entry.isIntersecting) return;
-            setActiveHref(`#${entry.target.id}`);
-          });
-        },
-        { rootMargin: "-35% 0px -55% 0px" },
-      );
+    if (isHome) {
+      const sections = Array.from(document.querySelectorAll("section[id]"));
+      if ("IntersectionObserver" in window && sections.length) {
+        observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) return;
+              setActiveHref(`#${entry.target.id}`);
+            });
+          },
+          { rootMargin: "-35% 0px -55% 0px" },
+        );
 
-      sections.forEach((sec) => observer?.observe(sec));
+        sections.forEach((sec) => observer?.observe(sec));
+      }
+    } else {
+      setActiveHref("");
     }
 
     return () => {
@@ -54,7 +68,7 @@ export default function Header() {
       document.removeEventListener("keydown", onKeyDown);
       observer?.disconnect();
     };
-  }, []);
+  }, [isHome]);
 
   const headerClass = [
     "site-header",
@@ -64,31 +78,78 @@ export default function Header() {
     .filter(Boolean)
     .join(" ");
 
+  const resolveHref = (href: string) => {
+    if (!href.startsWith("#")) return href;
+    return isHome ? href : `/${href}`;
+  };
+
+  const isLinkActive = (href: string) => {
+    if (href === "#case-studies" && isCaseStudies) return true;
+    return isHome && activeHref === href;
+  };
+
+  const renderNavLink = (
+    link: { href: string; label: string },
+    onClick?: () => void,
+  ) => {
+    const resolved = resolveHref(link.href);
+    const activeClass = isLinkActive(link.href) ? "is-active" : undefined;
+
+    if (resolved.startsWith("#")) {
+      return (
+        <a
+          key={link.href}
+          href={resolved}
+          className={activeClass}
+          onClick={onClick}
+        >
+          {link.label}
+        </a>
+      );
+    }
+
+    return (
+      <Link
+        key={link.href}
+        href={resolved}
+        className={activeClass}
+        onClick={onClick}
+      >
+        {link.label}
+      </Link>
+    );
+  };
+
   return (
     <header className={headerClass} id="siteHeader" ref={headerRef}>
       <div className="container">
         <div className="header-bar">
-          <a className="header-logo" href="#top" aria-label="Robert Singh Home">
-            <span className="white">Robert</span>
-            <span className="muted">Singh</span>
-          </a>
+          {isHome ? (
+            <a className="header-logo" href="#top" aria-label="Robert Singh Home">
+              <span className="white">Robert</span>
+              <span className="muted">Singh</span>
+            </a>
+          ) : (
+            <Link className="header-logo" href="/" aria-label="Robert Singh Home">
+              <span className="white">Robert</span>
+              <span className="muted">Singh</span>
+            </Link>
+          )}
 
           <nav className="header-nav" aria-label="Primary navigation">
-            {NAV_LINKS.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                className={activeHref === link.href ? "is-active" : undefined}
-              >
-                {link.label}
-              </a>
-            ))}
+            {NAV_LINKS.map((link) => renderNavLink(link))}
           </nav>
 
           <div className="header-actions">
-            <a className="header-cta" href="#connect">
-              Let&apos;s Connect <span aria-hidden="true">&#8599;</span>
-            </a>
+            {isHome ? (
+              <a className="header-cta" href="#connect">
+                Let&apos;s Connect <span aria-hidden="true">&#8599;</span>
+              </a>
+            ) : (
+              <Link className="header-cta" href="/#connect">
+                Let&apos;s Connect <span aria-hidden="true">&#8599;</span>
+              </Link>
+            )}
             <button
               type="button"
               className="header-toggle"
@@ -109,23 +170,26 @@ export default function Header() {
         <div className="mobile-menu" id="mobileMenu" aria-hidden={!isMenuOpen}>
           <div className="mobile-menu-inner">
             <nav className="mobile-menu-panel" aria-label="Mobile navigation">
-              {NAV_LINKS.map((link) => (
+              {NAV_LINKS.map((link) =>
+                renderNavLink(link, () => setIsMenuOpen(false)),
+              )}
+              {isHome ? (
                 <a
-                  key={link.href}
-                  href={link.href}
-                  className={activeHref === link.href ? "is-active" : undefined}
+                  className="mobile-cta"
+                  href="#connect"
                   onClick={() => setIsMenuOpen(false)}
                 >
-                  {link.label}
+                  Let&apos;s Connect &#8599;
                 </a>
-              ))}
-              <a
-                className="mobile-cta"
-                href="#connect"
-                onClick={() => setIsMenuOpen(false)}
-              >
-                Let&apos;s Connect &#8599;
-              </a>
+              ) : (
+                <Link
+                  className="mobile-cta"
+                  href="/#connect"
+                  onClick={() => setIsMenuOpen(false)}
+                >
+                  Let&apos;s Connect &#8599;
+                </Link>
+              )}
             </nav>
           </div>
         </div>
