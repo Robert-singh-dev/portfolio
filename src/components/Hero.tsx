@@ -14,7 +14,7 @@ export default function Hero() {
           </div>
 
           <p className="hero-role" aria-label="Frontend Developer">
-            <span className="hero-role-primary">Frontend</span>
+            <span className="hero-role-primary">Web</span>
             <span className="hero-role-secondary">Developer</span>
           </p>
 
