@@ -102,6 +102,17 @@ export default function CaseStudyArticle({ post }: CaseStudyArticleProps) {
                       ))}
                     </ul>
                   )}
+
+                  {section.codeBlock && (
+                    <div className="blog-code-block">
+                      <span className="blog-code-label">
+                        {section.codeBlock.label}
+                      </span>
+                      <pre className="blog-code-pre">
+                        <code>{section.codeBlock.code}</code>
+                      </pre>
+                    </div>
+                  )}
                 </section>
               ))}
 

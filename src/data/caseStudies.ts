@@ -5,10 +5,16 @@ export type TextSegment =
 
 export type RichParagraph = string | TextSegment[];
 
+export interface CaseStudyCodeBlock {
+  label: string;
+  code: string;
+}
+
 export interface CaseStudySection {
   heading: string;
   paragraphs?: RichParagraph[];
   bullets?: RichParagraph[];
+  codeBlock?: CaseStudyCodeBlock;
 }
 
 export interface CaseStudyExample {
@@ -232,6 +238,116 @@ export const CASE_STUDY_POSTS: CaseStudyPost[] = [
       title: "OWASP ZAP & Pre-Launch Verification",
       description:
         "Before handing off a custom WordPress build, I verify configuration hardening, login protection, form input handling, cookie attributes, and REST API endpoints alongside OWASP ZAP scans—re-testing any open items after plugin updates or major template changes.",
+    },
+  },
+  {
+    slug: "bilingual-wordpress-multisite-without-translation-plugin",
+    index: "05",
+    category: "Multisite",
+    readTime: "4 min read",
+    title:
+      "Bilingual WordPress Without a Translation Plugin: Separate Dashboards via Multisite",
+    excerpt:
+      "Removing WPML and building an English & French website using native WordPress Multisite—giving each language its own dedicated admin dashboard under one installation.",
+    tags: ["WordPress", "Multisite", "PHP", "ACF"],
+    intro:
+      "Multilingual plugins like WPML often add database overhead, plugin conflicts, and tangled single-dashboard workflows. Instead of relying on a translation plugin, I architected a bilingual English and French setup using native WordPress Multisite—giving each language its own independent dashboard and content database tables under a single WordPress codebase.",
+    sections: [
+      {
+        heading: "Why replace a translation plugin with Multisite",
+        paragraphs: [
+          "On single-site plugin setups, editors juggle language flags, duplicated ACF fields, and plugin-specific translation layers inside one crowded admin panel. When teams want clean editorial separation between English and French versions—including independent menus, forms, and media—a translation plugin can become harder to maintain than the site itself.",
+          [
+            "By removing WPML and enabling WordPress Multisite in subdirectory mode (",
+            { type: "code", text: "/" },
+            " for English and ",
+            { type: "code", text: "/fr/" },
+            " for French), each language runs as its own isolated site (",
+            { type: "code", text: "Site ID 1" },
+            " and ",
+            { type: "code", text: "Site ID 2" },
+            ") inside one shared theme and plugin installation.",
+          ],
+        ],
+      },
+      {
+        heading: "Setting up the subdirectory network",
+        paragraphs: [
+          [
+            "Multisite was enabled in ",
+            { type: "code", text: "wp-config.php" },
+            " via ",
+            { type: "code", text: "WP_ALLOW_MULTISITE" },
+            ", configured through Network Setup as a subdirectory network, and wired with Multisite-compatible ",
+            { type: "code", text: ".htaccess" },
+            " routing rules. Cloning the English site generated separate ",
+            { type: "code", text: "wp_2_*" },
+            " database tables for the French site, keeping pages, settings, and forms strictly separated.",
+          ],
+        ],
+        codeBlock: {
+          label: "wp-config.php — Subdirectory Multisite Constants",
+          code: `define( 'WP_ALLOW_MULTISITE', true );
+define( 'MULTISITE', true );
+define( 'SUBDOMAIN_INSTALL', false );
+define( 'SITE_ID_CURRENT_SITE', 1 );
+define( 'BLOG_ID_CURRENT_SITE', 1 );`,
+        },
+        bullets: [
+          [
+            "Separate ",
+            { type: "code", text: "/wp-admin/" },
+            " (English) and ",
+            { type: "code", text: "/fr/wp-admin/" },
+            " (French) dashboards so edits in one language never overwrite the other.",
+          ],
+          "Network-enabled the custom theme alongside core ACF Pro, Contact Form 7, Yoast SEO, WP Mail SMTP, and Safe SVG plugins.",
+          "Configured dedicated French Contact Form 7 forms, validation messages, and localized site language settings inside the French dashboard.",
+        ],
+      },
+      {
+        heading: "Custom bilingual features in functions.php",
+        paragraphs: [
+          "To bridge both sites seamlessly without a third-party translation plugin, I built lightweight custom Multisite helpers directly in the theme:",
+        ],
+        bullets: [
+          [
+            "Floating ",
+            { type: "code", text: "EN | FR" },
+            " language switcher anchored at the bottom-right corner with clean URL mapping between matching English and French pages.",
+          ],
+          [
+            "Automated ",
+            { type: "code", text: "hreflang" },
+            " output in ",
+            { type: "code", text: "<head>" },
+            " so search engines index both language versions accurately.",
+          ],
+          [
+            "Multisite-safe asset and AJAX routing using ",
+            { type: "code", text: "content_url()" },
+            " and dynamic ",
+            { type: "code", text: "window.ajaxurl" },
+            " resolution across subdirectories.",
+          ],
+          [
+            "Dynamic Contact Form 7 recipient routing for French submissions and cross-site synchronization of shared ",
+            { type: "code", text: "program_spots" },
+            " data between English and French sites.",
+          ],
+          [
+            "Targeted French UI string translations via WordPress ",
+            { type: "code", text: "gettext" },
+            " filters and lightweight frontend UI scripts.",
+          ],
+        ],
+      },
+    ],
+    example: {
+      label: "In Practice",
+      title: "Prezdential Bilingual Multisite Architecture",
+      description:
+        "Replacing WPML on the Prezdential website delivered two completely independent dashboards (/wp-admin/ for English and /fr/wp-admin/ for French) backed by separate database tables under one custom theme—eliminating translation-plugin bloat while keeping language switching, SEO hreflang tags, French form routing, and shared program spots synchronized automatically.",
     },
   },
 ];
