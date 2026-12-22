@@ -244,7 +244,7 @@ export const CASE_STUDY_POSTS: CaseStudyPost[] = [
     slug: "bilingual-wordpress-multisite-without-translation-plugin",
     index: "05",
     category: "Multisite",
-    readTime: "4 min read",
+    readTime: "5 min read",
     title:
       "Bilingual WordPress Without a Translation Plugin: Separate Dashboards via Multisite",
     excerpt:
@@ -342,12 +342,77 @@ define( 'BLOG_ID_CURRENT_SITE', 1 );`,
           ],
         ],
       },
+      {
+        heading: "Migrating the Multisite network to the staging server",
+        paragraphs: [
+          [
+            "Moving a subdirectory WordPress Multisite setup off localhost requires updating both configuration files (",
+            { type: "code", text: "DOMAIN_CURRENT_SITE" },
+            ", ",
+            { type: "code", text: "PATH_CURRENT_SITE" },
+            ", and ",
+            { type: "code", text: "RewriteBase /" },
+            ") and the Multisite network tables so both ",
+            { type: "code", text: "/" },
+            " and ",
+            { type: "code", text: "/fr/" },
+            " resolve under the hosted domain.",
+          ],
+          "After taking a full database backup, I updated the network domain, site paths, and per-blog URLs across all five core Multisite tables, followed by a serialized search-and-replace for internal media and ACF links.",
+        ],
+        codeBlock: {
+          label: "SQL — Multisite Staging Domain & Subdirectory URL Updates",
+          code: `UPDATE wp_site
+SET domain = 'prezdential-lang.honeycombindia.net', path = '/';
+
+UPDATE wp_blogs
+SET domain = 'prezdential-lang.honeycombindia.net', path = '/'
+WHERE blog_id = 1;
+
+UPDATE wp_blogs
+SET domain = 'prezdential-lang.honeycombindia.net', path = '/fr/'
+WHERE blog_id = 2;
+
+UPDATE wp_sitemeta
+SET meta_value = 'https://prezdential-lang.honeycombindia.net/'
+WHERE meta_key = 'siteurl';
+
+UPDATE wp_options
+SET option_value = 'https://prezdential-lang.honeycombindia.net/'
+WHERE option_name IN ('siteurl', 'home');
+
+UPDATE wp_2_options
+SET option_value = 'https://prezdential-lang.honeycombindia.net/fr/'
+WHERE option_name IN ('siteurl', 'home');`,
+        },
+        bullets: [
+          [
+            "Verified the hosted ",
+            {
+              type: "link",
+              text: "English site (/)",
+              href: "https://prezdential-lang.honeycombindia.net/",
+            },
+            " and ",
+            {
+              type: "link",
+              text: "French subdirectory (/fr/)",
+              href: "https://prezdential-lang.honeycombindia.net/fr/",
+            },
+            " render independently with working assets and floating language switchers.",
+          ],
+          "Confirmed independent login access and isolated content editing across both /wp-admin/ and /fr/wp-admin/ dashboards.",
+          "Preserved serialized ACF data and internal navigation paths across both language versions.",
+        ],
+      },
     ],
     example: {
       label: "In Practice",
       title: "Prezdential Bilingual Multisite Architecture",
       description:
-        "Replacing WPML on the Prezdential website delivered two completely independent dashboards (/wp-admin/ for English and /fr/wp-admin/ for French) backed by separate database tables under one custom theme—eliminating translation-plugin bloat while keeping language switching, SEO hreflang tags, French form routing, and shared program spots synchronized automatically.",
+        "Replacing WPML on the Prezdential website delivered two completely independent dashboards (/wp-admin/ for English and /fr/wp-admin/ for French) backed by separate database tables under one custom theme—deployed cleanly to staging with synchronized program spots, localized French routing, and SEO hreflang tags.",
+      linkUrl: "https://prezdential-lang.honeycombindia.net/",
+      linkLabel: "View Live Bilingual Site",
     },
   },
 ];
