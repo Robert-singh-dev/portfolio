@@ -123,34 +123,54 @@ export default function FloatingCodeModel() {
     let ambientTime = 0;
     let ambientSpinY = 0;
 
-    // Pin-aware scroll tracking state
-    let pinStart = Infinity;
-    let pinEnd = Infinity;
-    let pinLen = 0;
+    // Pin-aware scroll tracking state (supports multiple pinned sections such as Experience & Workflow)
+    interface PinRange {
+      start: number;
+      end: number;
+      len: number;
+    }
+
+    let pinRanges: PinRange[] = [];
+    let totalPinLen = 0;
     let maxScroll = 1;
     let activeTotal = 1;
     let timeline: gsap.core.Timeline | null = null;
     let currentProgress = 0;
     let targetProgress = 0;
-    let isExperiencePinned = false;
+    let isAnySectionPinned = false;
 
-    function findExperiencePinTrigger(): ScrollTrigger | undefined {
-      return ScrollTrigger.getAll().find((st) => {
-        if (!st.vars.pin) return false;
-        const trig = st.trigger as Element | null;
-        return Boolean(trig && trig.classList.contains("exp-pin-stage"));
-      });
+    function findPinnedSectionRanges(): PinRange[] {
+      return ScrollTrigger.getAll()
+        .filter((st) => {
+          if (!st.vars.pin || st.end <= st.start) return false;
+          const trig = st.trigger as Element | null;
+          return Boolean(
+            trig &&
+              (trig.classList.contains("exp-pin-stage") ||
+                trig.classList.contains("wf-pin-stage")),
+          );
+        })
+        .map((st) => ({
+          start: st.start,
+          end: st.end,
+          len: st.end - st.start,
+        }))
+        .sort((a, b) => a.start - b.start);
     }
 
     function rawScrollToEffectiveProgress(rawScroll: number): number {
-      let effectiveScroll = rawScroll;
-      if (pinLen > 0) {
-        if (rawScroll >= pinEnd) {
-          effectiveScroll = rawScroll - pinLen;
-        } else if (rawScroll > pinStart) {
-          effectiveScroll = pinStart;
+      let skipped = 0;
+      for (const range of pinRanges) {
+        if (rawScroll >= range.end) {
+          skipped += range.len;
+        } else if (rawScroll > range.start) {
+          skipped += rawScroll - range.start;
+          break;
+        } else {
+          break;
         }
       }
+      const effectiveScroll = rawScroll - skipped;
       return Math.max(0, Math.min(1, effectiveScroll / activeTotal));
     }
 
@@ -162,19 +182,20 @@ export default function FloatingCodeModel() {
     }
 
     function rebuildTimeline() {
-      const pinSt = findExperiencePinTrigger();
-      if (pinSt && pinSt.end > pinSt.start) {
-        pinStart = pinSt.start;
-        pinEnd = pinSt.end;
-        pinLen = pinEnd - pinStart;
-      } else {
-        pinStart = Infinity;
-        pinEnd = Infinity;
-        pinLen = 0;
-      }
+      pinRanges = findPinnedSectionRanges();
+      totalPinLen = pinRanges.reduce((sum, r) => sum + r.len, 0);
 
       maxScroll = Math.max(1, ScrollTrigger.maxScroll(window));
-      activeTotal = Math.max(1, maxScroll - pinLen);
+      activeTotal = Math.max(1, maxScroll - totalPinLen);
+
+      const expPin = ScrollTrigger.getAll().find((st) => {
+        const trig = st.trigger as Element | null;
+        return Boolean(st.vars.pin && trig?.classList.contains("exp-pin-stage"));
+      });
+      const wfPin = ScrollTrigger.getAll().find((st) => {
+        const trig = st.trigger as Element | null;
+        return Boolean(st.vars.pin && trig?.classList.contains("wf-pin-stage"));
+      });
 
       const isCompact = window.innerWidth <= 768;
       const xSwing = isCompact ? 0.68 : 0.92;
@@ -186,8 +207,14 @@ export default function FloatingCodeModel() {
       const rawAbout = getSectionScroll("#about", 0.34);
       const rawHighlights = getSectionScroll("#highlights", 0.25);
       const rawSkills = getSectionScroll("#skills", 0.25);
-      const rawExp = pinLen > 0 ? pinStart : getSectionScroll("#experience", 0.22);
-      const rawWorkflow = getSectionScroll("#workflow", 0.28);
+      const rawExp =
+        expPin && expPin.end > expPin.start
+          ? expPin.start
+          : getSectionScroll("#experience", 0.22);
+      const rawWorkflow =
+        wfPin && wfPin.end > wfPin.start
+          ? wfPin.start
+          : getSectionScroll("#workflow", 0.28);
       const rawCaseStudies = getSectionScroll("#case-studies", 0.28);
       const rawConnect = getSectionScroll("#connect", 0.35);
 
@@ -305,7 +332,7 @@ export default function FloatingCodeModel() {
 
     function syncScrollTargets() {
       const y = window.scrollY;
-      isExperiencePinned = pinLen > 0 && y >= pinStart && y <= pinEnd;
+      isAnySectionPinned = pinRanges.some((r) => y >= r.start && y <= r.end);
       targetProgress = rawScrollToEffectiveProgress(y);
     }
 
@@ -363,7 +390,7 @@ export default function FloatingCodeModel() {
       if (timeline) {
         const diff = targetProgress - currentProgress;
         if (Math.abs(diff) > 1e-5) {
-          const lerpAlpha = 1 - Math.exp(-(isExperiencePinned ? 18 : 9.5) * dt);
+          const lerpAlpha = 1 - Math.exp(-(isAnySectionPinned ? 18 : 9.5) * dt);
           currentProgress += diff * lerpAlpha;
         } else {
           currentProgress = targetProgress;
@@ -371,8 +398,8 @@ export default function FloatingCodeModel() {
         timeline.progress(currentProgress);
       }
 
-      // Freeze ambient spin & bob completely while Experience is pinned so the 3D model stays still
-      if (!isExperiencePinned) {
+      // Freeze ambient spin & bob completely while pinned sections hold stationary
+      if (!isAnySectionPinned) {
         ambientTime += dt;
         const spinSpeed = reducedMotion ? 0.16 : 0.34;
         ambientSpinY += dt * spinSpeed;
