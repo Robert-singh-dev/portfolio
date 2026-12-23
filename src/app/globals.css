@@ -3391,11 +3391,22 @@ section,
   pointer-events: none;
 }
 
-/* ===== Case Studies Section (WordPress Blog Slider) ===== */
+/* ===== Case Studies Section (Desktop GSAP Horizontal Scroll Pin + Mobile Slider) ===== */
 .case-studies {
   position: relative;
-  padding: var(--space-section-y-tight) 0 var(--space-section-y);
+  padding: 0;
   overflow-x: clip;
+}
+
+.cs-pin-stage {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  padding: clamp(92px, 10vh, 128px) 0 clamp(60px, 7vh, 88px);
+}
+
+.cs-pin-stage .workflow-header {
+  margin-bottom: clamp(28px, 3.6vw, 48px);
 }
 
 .blog-header-side {
@@ -3421,7 +3432,7 @@ section,
 }
 
 .blog-slider-arrows {
-  display: inline-flex;
+  display: none;
   align-items: center;
   gap: 8px;
 }
@@ -3499,6 +3510,11 @@ section,
   );
   transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
+}
+
+.blog-slider.is-scroll-pinned .blog-slider-track {
+  transform: none;
+  transition: none;
 }
 
 .blog-slide {
@@ -3882,6 +3898,16 @@ section,
 }
 
 @media (max-width: 960px) {
+  .cs-pin-stage {
+    min-height: 0;
+    display: block;
+    padding: var(--space-section-y-tight) 0 var(--space-section-y);
+  }
+
+  .cs-pin-stage .workflow-header {
+    margin-bottom: clamp(40px, 5vw, 64px);
+  }
+
   .blog-header-side {
     width: 100%;
     align-items: flex-start;
@@ -3890,6 +3916,10 @@ section,
   .blog-slider-controls {
     width: 100%;
     justify-content: space-between;
+  }
+
+  .blog-slider-arrows {
+    display: inline-flex;
   }
 
   .blog-slider {

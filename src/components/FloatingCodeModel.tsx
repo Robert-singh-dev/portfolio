@@ -123,7 +123,7 @@ export default function FloatingCodeModel() {
     let ambientTime = 0;
     let ambientSpinY = 0;
 
-    // Pin-aware scroll tracking state (supports multiple pinned sections such as Experience & Workflow)
+    // Pin-aware scroll tracking state (supports multiple pinned sections: Experience, Workflow & Case Studies)
     interface PinRange {
       start: number;
       end: number;
@@ -147,7 +147,8 @@ export default function FloatingCodeModel() {
           return Boolean(
             trig &&
               (trig.classList.contains("exp-pin-stage") ||
-                trig.classList.contains("wf-pin-stage")),
+                trig.classList.contains("wf-pin-stage") ||
+                trig.classList.contains("cs-pin-stage")),
           );
         })
         .map((st) => ({
@@ -196,6 +197,10 @@ export default function FloatingCodeModel() {
         const trig = st.trigger as Element | null;
         return Boolean(st.vars.pin && trig?.classList.contains("wf-pin-stage"));
       });
+      const csPin = ScrollTrigger.getAll().find((st) => {
+        const trig = st.trigger as Element | null;
+        return Boolean(st.vars.pin && trig?.classList.contains("cs-pin-stage"));
+      });
 
       const isCompact = window.innerWidth <= 768;
       const xSwing = isCompact ? 0.68 : 0.92;
@@ -215,7 +220,10 @@ export default function FloatingCodeModel() {
         wfPin && wfPin.end > wfPin.start
           ? wfPin.start
           : getSectionScroll("#workflow", 0.28);
-      const rawCaseStudies = getSectionScroll("#case-studies", 0.28);
+      const rawCaseStudies =
+        csPin && csPin.end > csPin.start
+          ? csPin.start
+          : getSectionScroll("#case-studies", 0.28);
       const rawConnect = getSectionScroll("#connect", 0.35);
 
       const rawTargets = [
