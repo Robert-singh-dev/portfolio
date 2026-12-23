@@ -241,7 +241,9 @@ export default function Connect() {
                   data-email={CONTACT_EMAIL}
                   onClick={handleCopyEmail}
                 >
-                  {copied ? "Copied" : "Copy"}
+                  <span className="sd-btn-label">
+                    {copied ? "Copied" : "Copy"}
+                  </span>
                 </button>
               </div>
 
@@ -260,7 +262,9 @@ export default function Connect() {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                GitHub <span aria-hidden="true">&#8599;</span>
+                <span className="sd-btn-label">
+                  GitHub <span aria-hidden="true">&#8599;</span>
+                </span>
               </a>
               <a
                 className="connect-social-link"
@@ -268,7 +272,9 @@ export default function Connect() {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                LinkedIn <span aria-hidden="true">&#8599;</span>
+                <span className="sd-btn-label">
+                  LinkedIn <span aria-hidden="true">&#8599;</span>
+                </span>
               </a>
               <a
                 className="connect-social-link"
@@ -276,7 +282,9 @@ export default function Connect() {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                Resume <span aria-hidden="true">&#8599;</span>
+                <span className="sd-btn-label">
+                  Resume <span aria-hidden="true">&#8599;</span>
+                </span>
               </a>
             </div>
           </div>
@@ -483,13 +491,15 @@ export default function Connect() {
                   id="submitBtn"
                   disabled={isSubmitting}
                 >
-                  {isSubmitting ? (
-                    "Sending..."
-                  ) : (
-                    <>
-                      Send Message <span aria-hidden="true">&#8599;</span>
-                    </>
-                  )}
+                  <span className="sd-btn-label">
+                    {isSubmitting ? (
+                      "Sending..."
+                    ) : (
+                      <>
+                        Send Message <span aria-hidden="true">&#8599;</span>
+                      </>
+                    )}
+                  </span>
                 </button>
               </div>
             </form>

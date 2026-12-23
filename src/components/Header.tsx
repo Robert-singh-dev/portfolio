@@ -143,11 +143,15 @@ export default function Header() {
           <div className="header-actions">
             {isHome ? (
               <a className="header-cta" href="#connect">
-                Let&apos;s Connect <span aria-hidden="true">&#8599;</span>
+                <span className="sd-btn-label">
+                  Let&apos;s Connect <span aria-hidden="true">&#8599;</span>
+                </span>
               </a>
             ) : (
               <Link className="header-cta" href="/#connect">
-                Let&apos;s Connect <span aria-hidden="true">&#8599;</span>
+                <span className="sd-btn-label">
+                  Let&apos;s Connect <span aria-hidden="true">&#8599;</span>
+                </span>
               </Link>
             )}
             <button
@@ -179,7 +183,9 @@ export default function Header() {
                   href="#connect"
                   onClick={() => setIsMenuOpen(false)}
                 >
-                  Let&apos;s Connect &#8599;
+                  <span className="sd-btn-label">
+                    Let&apos;s Connect &#8599;
+                  </span>
                 </a>
               ) : (
                 <Link
@@ -187,7 +193,9 @@ export default function Header() {
                   href="/#connect"
                   onClick={() => setIsMenuOpen(false)}
                 >
-                  Let&apos;s Connect &#8599;
+                  <span className="sd-btn-label">
+                    Let&apos;s Connect &#8599;
+                  </span>
                 </Link>
               )}
             </nav>

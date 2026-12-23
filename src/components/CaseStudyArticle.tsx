@@ -135,8 +135,10 @@ export default function CaseStudyArticle({ post }: CaseStudyArticleProps) {
                       target="_blank"
                       rel="noopener noreferrer"
                     >
-                      {post.example.linkLabel || "View Project"}{" "}
-                      <span aria-hidden="true">&#8599;</span>
+                      <span className="sd-btn-label">
+                        {post.example.linkLabel || "View Project"}{" "}
+                        <span aria-hidden="true">&#8599;</span>
+                      </span>
                     </a>
                   )}
                 </aside>

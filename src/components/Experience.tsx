@@ -206,7 +206,9 @@ export default function Experience() {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                View Resume <span aria-hidden="true">&#8599;</span>
+                <span className="sd-btn-label">
+                  View Resume <span aria-hidden="true">&#8599;</span>
+                </span>
               </a>
             </div>
 

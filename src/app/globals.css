@@ -341,7 +341,10 @@ section#experience {
   outline: none;
 }
 
-/* Shared Top-to-Bottom Curtain Hover for Buttons & CTAs */
+/*
+ * From Uiverse.io by abrahamcalsin - https://uiverse.io/abrahamcalsin/sour-donkey-65
+ * MIT License, Copyright (c) abrahamcalsin (Abraham Calsin)
+ */
 .header-cta,
 .mobile-menu-panel a.mobile-cta,
 .hero-cta,
@@ -357,69 +360,105 @@ section#experience {
   overflow: hidden;
 }
 
-.header-cta::before,
-.mobile-menu-panel a.mobile-cta::before,
-.hero-cta::before,
-.skills-reset-btn::before,
-.exp-resume-link::before,
-.wf-link::before,
-.blog-slider-arrow::before,
-.copy-btn::before,
-.connect-social-link::before,
-.submit-btn::before {
-  content: "";
+.header-cta::after,
+.mobile-menu-panel a.mobile-cta::after,
+.hero-cta::after,
+.skills-reset-btn::after,
+.exp-resume-link::after,
+.wf-link::after,
+.blog-slider-arrow::after,
+.copy-btn::after,
+.connect-social-link::after,
+.submit-btn::after {
+  content: " ";
   position: absolute;
   inset: 0;
   z-index: -1;
-  border-radius: inherit;
   background: var(--white);
-  transform: translate3d(0, -102%, 0);
-  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 0.4s ease-in-out;
   pointer-events: none;
 }
 
-.header-cta::before,
-.mobile-menu-panel a.mobile-cta::before,
-.hero-cta--primary::before,
-.submit-btn::before {
+.header-cta::after,
+.mobile-menu-panel a.mobile-cta::after,
+.hero-cta--primary::after,
+.submit-btn::after {
   background: #080808;
 }
 
-.header-cta:hover::before,
-.header-cta:focus-visible::before,
-.mobile-menu-panel a.mobile-cta:hover::before,
-.mobile-menu-panel a.mobile-cta:focus-visible::before,
-.hero-cta:hover::before,
-.hero-cta:focus-visible::before,
-.skills-reset-btn:hover::before,
-.skills-reset-btn:focus-visible::before,
-.exp-resume-link:hover::before,
-.exp-resume-link:focus-visible::before,
-.wf-link:hover::before,
-.wf-link:focus-visible::before,
-.blog-slider-arrow:hover::before,
-.blog-slider-arrow:focus-visible::before,
-.copy-btn:hover::before,
-.copy-btn:focus-visible::before,
-.connect-social-link:hover::before,
-.connect-social-link:focus-visible::before,
-.submit-btn:hover:not(:disabled)::before,
-.submit-btn:focus-visible:not(:disabled)::before {
-  transform: translate3d(0, 0, 0);
+.header-cta:hover::after,
+.header-cta:focus-visible::after,
+.mobile-menu-panel a.mobile-cta:hover::after,
+.mobile-menu-panel a.mobile-cta:focus-visible::after,
+.hero-cta:hover::after,
+.hero-cta:focus-visible::after,
+.skills-reset-btn:hover::after,
+.skills-reset-btn:focus-visible::after,
+.exp-resume-link:hover::after,
+.exp-resume-link:focus-visible::after,
+.wf-link:hover::after,
+.wf-link:focus-visible::after,
+.blog-slider-arrow:hover::after,
+.blog-slider-arrow:focus-visible::after,
+.copy-btn:hover::after,
+.copy-btn:focus-visible::after,
+.connect-social-link:hover::after,
+.connect-social-link:focus-visible::after,
+.submit-btn:hover:not(:disabled)::after,
+.submit-btn:focus-visible:not(:disabled)::after {
+  transform: scaleX(1);
+  transform-origin: left center;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .header-cta::before,
-  .mobile-menu-panel a.mobile-cta::before,
-  .hero-cta::before,
-  .skills-reset-btn::before,
-  .exp-resume-link::before,
-  .wf-link::before,
-  .blog-slider-arrow::before,
-  .copy-btn::before,
-  .connect-social-link::before,
-  .submit-btn::before {
-    transition-duration: 0.01ms;
+.sd-btn-label {
+  position: relative;
+  z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: inherit;
+  color: inherit;
+  transition: all 0.3s ease-in-out;
+}
+
+.mobile-menu-panel a.mobile-cta > .sd-btn-label {
+  width: 100%;
+}
+
+.header-cta:hover > .sd-btn-label,
+.header-cta:focus-visible > .sd-btn-label,
+.mobile-menu-panel a.mobile-cta:hover > .sd-btn-label,
+.mobile-menu-panel a.mobile-cta:focus-visible > .sd-btn-label,
+.hero-cta:hover > .sd-btn-label,
+.hero-cta:focus-visible > .sd-btn-label,
+.skills-reset-btn:hover > .sd-btn-label,
+.skills-reset-btn:focus-visible > .sd-btn-label,
+.exp-resume-link:hover > .sd-btn-label,
+.exp-resume-link:focus-visible > .sd-btn-label,
+.wf-link:hover > .sd-btn-label,
+.wf-link:focus-visible > .sd-btn-label,
+.blog-slider-arrow:hover > .sd-btn-label,
+.blog-slider-arrow:focus-visible > .sd-btn-label,
+.copy-btn:hover > .sd-btn-label,
+.copy-btn:focus-visible > .sd-btn-label,
+.connect-social-link:hover > .sd-btn-label,
+.connect-social-link:focus-visible > .sd-btn-label,
+.submit-btn:hover:not(:disabled) > .sd-btn-label,
+.submit-btn:focus-visible:not(:disabled) > .sd-btn-label {
+  animation: sourDonkeyScaleUp 0.3s ease-in-out;
+}
+
+@keyframes sourDonkeyScaleUp {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(0.95);
+  }
+  100% {
+    transform: scale(1);
   }
 }
 

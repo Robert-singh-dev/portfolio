@@ -107,8 +107,10 @@ export default function Workflow() {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  <GitHubIcon />
-                  GitHub <span aria-hidden="true">&#8599;</span>
+                  <span className="sd-btn-label">
+                    <GitHubIcon />
+                    GitHub <span aria-hidden="true">&#8599;</span>
+                  </span>
                 </a>
               </div>
             </div>
@@ -153,8 +155,10 @@ export default function Workflow() {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  <GitHubIcon />
-                  GitHub <span aria-hidden="true">&#8599;</span>
+                  <span className="sd-btn-label">
+                    <GitHubIcon />
+                    GitHub <span aria-hidden="true">&#8599;</span>
+                  </span>
                 </a>
               </div>
             </div>
@@ -201,8 +205,10 @@ export default function Workflow() {
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    <GitHubIcon />
-                    View Repository <span aria-hidden="true">&#8599;</span>
+                    <span className="sd-btn-label">
+                      <GitHubIcon />
+                      View Repository <span aria-hidden="true">&#8599;</span>
+                    </span>
                   </a>
                 </div>
               </div>

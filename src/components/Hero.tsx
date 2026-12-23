@@ -47,10 +47,14 @@ export default function Hero() {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                Resume <span aria-hidden="true">&#8599;</span>
+                <span className="sd-btn-label">
+                  Resume <span aria-hidden="true">&#8599;</span>
+                </span>
               </a>
               <a className="hero-cta hero-cta--ghost" href="#about">
-                Explore <span aria-hidden="true">&#8595;</span>
+                <span className="sd-btn-label">
+                  Explore <span aria-hidden="true">&#8595;</span>
+                </span>
               </a>
             </div>
           </div>

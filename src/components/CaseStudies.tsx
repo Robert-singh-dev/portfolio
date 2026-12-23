@@ -143,7 +143,9 @@ export default function CaseStudies() {
                   onClick={handlePrev}
                   aria-label="Previous case study"
                 >
-                  <span aria-hidden="true">&larr;</span>
+                  <span className="sd-btn-label">
+                    <span aria-hidden="true">&larr;</span>
+                  </span>
                 </button>
                 <button
                   type="button"
@@ -151,7 +153,9 @@ export default function CaseStudies() {
                   onClick={handleNext}
                   aria-label="Next case study"
                 >
-                  <span aria-hidden="true">&rarr;</span>
+                  <span className="sd-btn-label">
+                    <span aria-hidden="true">&rarr;</span>
+                  </span>
                 </button>
               </div>
             </div>

@@ -975,7 +975,9 @@ export default function Skills() {
                             tabIndex={isActive && isPinned ? 0 : -1}
                             aria-hidden={!(isActive && isPinned)}
                           >
-                            All ({SKILLS.length}) &times;
+                            <span className="sd-btn-label">
+                              All ({SKILLS.length}) &times;
+                            </span>
                           </button>
                           <span className="skills-detail-badge">
                             {category.countLabel}
