@@ -8,9 +8,11 @@ export default function Hero() {
           <div className="hero-top-meta">
             <span className="hero-status-pill">
               <span className="hero-status-dot" aria-hidden="true" />
-              Bengaluru &middot; 3+ Yrs Exp
+              Bengaluru &middot; <span className="accent-inline">3+</span> Yrs Exp
             </span>
-            <span className="hero-stack-meta">WordPress &times; Next.js</span>
+            <span className="hero-stack-meta">
+              WordPress <span className="accent-inline">&times;</span> Next.js
+            </span>
           </div>
 
           <p className="hero-role" aria-label="Frontend Developer">

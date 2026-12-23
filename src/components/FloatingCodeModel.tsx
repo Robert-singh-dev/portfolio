@@ -62,7 +62,7 @@ const GLASS_FRAGMENT_SHADER = `
 /**
  * Loads `/assets/code-icon.glb` onto a transparent full-viewport Three.js canvas
  * with crisp Fresnel crystal-glass shading, Supercode-style scroll choreography,
- * and automatic freeze while the desktop Experience section is pinned.
+ * and stationary-position continuous 3D spin during pinned Experience, Workflow, and Case Studies stops.
  */
 export default function FloatingCodeModel() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -122,6 +122,7 @@ export default function FloatingCodeModel() {
     let lastTime = performance.now();
     let ambientTime = 0;
     let ambientSpinY = 0;
+    let currentSpinSpeed = reducedMotion ? 0.2 : 0.36;
 
     // Pin-aware scroll tracking state (supports multiple pinned sections: Experience, Workflow & Case Studies)
     interface PinRange {
@@ -269,38 +270,38 @@ export default function FloatingCodeModel() {
       };
 
       addStop(0, tAbout, {
-        xNorm: -xSwing * 0.92,
+        xNorm: xSwing * 0.84,
         yNorm: 0,
-        zDepth: 2.35,
-        scale: bigScale,
-        rotY: 2.4,
-        rotX: -0.3,
-        rotZ: -0.16,
+        zDepth: 1.55,
+        scale: midScale * 1.12,
+        rotY: 2.6,
+        rotX: -0.26,
+        rotZ: 0.14,
       });
       addStop(tAbout, tHighlights, {
         xNorm: 0,
         yNorm: 0,
         zDepth: 0.65,
         scale: midScale,
-        rotY: 5.0,
+        rotY: 5.4,
         rotX: 0.28,
-        rotZ: 0.12,
+        rotZ: -0.1,
       });
       addStop(tHighlights, tSkills, {
-        xNorm: xSwing * 0.95,
+        xNorm: -xSwing * 0.88,
         yNorm: 0,
-        zDepth: 2.45,
-        scale: bigScale * 1.08,
-        rotY: 8.0,
-        rotX: -0.36,
-        rotZ: -0.2,
+        zDepth: 2.25,
+        scale: bigScale * 1.04,
+        rotY: 8.6,
+        rotX: -0.34,
+        rotZ: 0.18,
       });
       addStop(tSkills, tExp, {
         xNorm: xSwing * 0.84,
         yNorm: 0,
         zDepth: 2.55,
         scale: maxScale * 0.95,
-        rotY: 10.6,
+        rotY: 11.4,
         rotX: 0.28,
         rotZ: 0.14,
       });
@@ -309,7 +310,7 @@ export default function FloatingCodeModel() {
         yNorm: 0,
         zDepth: 1.0,
         scale: midScale * 1.12,
-        rotY: 13.8,
+        rotY: 14.8,
         rotX: -0.22,
         rotZ: 0.0,
       });
@@ -318,7 +319,7 @@ export default function FloatingCodeModel() {
         yNorm: 0,
         zDepth: 2.55,
         scale: bigScale * 1.12,
-        rotY: 17.0,
+        rotY: 18.2,
         rotX: 0.32,
         rotZ: -0.18,
       });
@@ -327,7 +328,7 @@ export default function FloatingCodeModel() {
         yNorm: 0,
         zDepth: 1.45,
         scale: midScale * 1.24,
-        rotY: Math.PI * 6 - 0.2,
+        rotY: Math.PI * 6 + 1.2,
         rotX: 0.14,
         rotZ: 0.0,
       });
@@ -406,12 +407,14 @@ export default function FloatingCodeModel() {
         timeline.progress(currentProgress);
       }
 
-      // Freeze ambient spin & bob completely while pinned sections hold stationary
-      if (!isAnySectionPinned) {
-        ambientTime += dt;
-        const spinSpeed = reducedMotion ? 0.16 : 0.34;
-        ambientSpinY += dt * spinSpeed;
-      }
+      // Keep scroll choreography anchored while pinned, but rotate smoothly faster in place
+      // during Experience, Workflow, and Case Studies stops
+      const baseSpin = reducedMotion ? 0.2 : 0.36;
+      const pinnedSpin = reducedMotion ? 0.42 : 0.88;
+      const targetSpinSpeed = isAnySectionPinned ? pinnedSpin : baseSpin;
+      currentSpinSpeed += (targetSpinSpeed - currentSpinSpeed) * Math.min(1, dt * 6);
+      ambientTime += dt * (isAnySectionPinned ? 1.25 : 1.0);
+      ambientSpinY += dt * currentSpinSpeed;
 
       applyTransform();
       renderer.render(scene, camera);

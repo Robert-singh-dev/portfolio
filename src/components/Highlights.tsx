@@ -15,8 +15,9 @@ export default function Highlights() {
     gsap.registerPlugin(ScrollTrigger);
 
     const ctx = gsap.context(() => {
+      const grid = section.querySelector(".bento-grid");
       animateBouncyEntrance(
-        section.querySelector(".bento-grid"),
+        grid,
         [
           {
             el: section.querySelector(".stat-card--left"),
@@ -45,6 +46,31 @@ export default function Highlights() {
         ],
         { start: "top 78%" },
       );
+
+      const counters = Array.from(
+        section.querySelectorAll<HTMLElement>(".stat-number[data-target]"),
+      );
+      counters.forEach((el, idx) => {
+        const targetVal = Number(el.dataset.target || "0");
+        const suffix = el.dataset.suffix || "";
+        const counter = { value: 0 };
+        el.textContent = `0${suffix}`;
+
+        gsap.to(counter, {
+          value: targetVal,
+          duration: 1.45,
+          delay: idx * 0.14,
+          ease: "power2.out",
+          onUpdate: () => {
+            el.textContent = `${Math.round(counter.value)}${suffix}`;
+          },
+          scrollTrigger: {
+            trigger: grid ?? el,
+            start: "top 86%",
+            once: true,
+          },
+        });
+      });
     }, section);
 
     return () => {
@@ -62,18 +88,22 @@ export default function Highlights() {
 
         <div className="bento-grid">
           <div className="bento-card stat-card stat-card--left">
-            <div className="stat-number">25+</div>
+            <div className="stat-number" data-target="25" data-suffix="+">
+              25+
+            </div>
             <p className="stat-label">Websites collaborated on and contributed</p>
           </div>
 
           <div className="bento-center">
             <div className="bento-card bento-banner">
               <p>
-                Design <span className="muted">to</span> Development
+                Design <span className="accent-inline">to</span> Development
               </p>
             </div>
             <div className="bento-card bento-stack">
-              <h3>WordPress &times; Next.js</h3>
+              <h3>
+                WordPress <span className="accent-inline">&times;</span> Next.js
+              </h3>
               <p>
                 Combining flexible CMS architecture with modern frontend
                 technologies.
@@ -82,7 +112,9 @@ export default function Highlights() {
           </div>
 
           <div className="bento-card stat-card stat-card--right">
-            <div className="stat-number">10+</div>
+            <div className="stat-number" data-target="10" data-suffix="+">
+              10+
+            </div>
             <p className="stat-label">
               Websites independently handled and delivered
             </p>

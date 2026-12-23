@@ -35,19 +35,19 @@ export default function About() {
       const words = section.querySelectorAll<HTMLElement>(".about-word");
       if (!words.length) return;
 
-      gsap.set(words, { opacity: 0.16 });
+      gsap.set(words, { opacity: 0.38 });
 
       gsap.to(words, {
         opacity: 1,
         ease: "none",
-        duration: 0.28,
-        stagger: 0.06,
+        duration: 0.25,
+        stagger: 0.04,
         scrollTrigger: {
           trigger: heading,
-          start: "top 58%",
+          start: "top 88%",
           endTrigger: content,
-          end: "bottom 80%",
-          scrub: true,
+          end: "bottom 72%",
+          scrub: 0.45,
           invalidateOnRefresh: true,
         },
       });
@@ -72,15 +72,24 @@ export default function About() {
             <span className="highlight">{renderWords("Web Developer")}</span>
             {renderWords(" with ")}
             <span className="highlight">
-              {renderWords("3+ years of experience")}
+              <span className="accent-inline">{renderWords("3+ years")}</span>
+              {renderWords(" of experience")}
+            </span>
+            {renderWords(", currently working at ")}
+            <span className="highlight accent-underline">
+              {renderWords("Honeycomb")}
             </span>
             {renderWords(
-              ", currently working at Honeycomb. My core focus is building custom WordPress themes from scratch without relying on page builders, along with developing modern headless CMS architectures.",
+              ". My core focus is building custom WordPress themes from scratch without relying on page builders, along with developing modern headless CMS architectures.",
             )}
           </p>
           <p>
+            {renderWords("I particularly enjoy working with decoupled ")}
+            <span className="highlight accent-underline">
+              {renderWords("React/Next.js")}
+            </span>
             {renderWords(
-              "I particularly enjoy working with decoupled React/Next.js frontends integrated with headless CMS backends, optimizing developer workflows, and establishing scalable, maintainable coding solutions.",
+              " frontends integrated with headless CMS backends, optimizing developer workflows, and establishing scalable, maintainable coding solutions.",
             )}
           </p>
         </div>
