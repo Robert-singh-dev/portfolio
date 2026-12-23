@@ -7,9 +7,12 @@ import Workflow from "@/components/Workflow";
 import CaseStudies from "@/components/CaseStudies";
 import Connect from "@/components/Connect";
 
+import FloatingCodeModel from "@/components/FloatingCodeModel";
+
 export default function HomePage() {
   return (
     <>
+      <FloatingCodeModel />
       <Hero />
       <About />
       <Highlights />

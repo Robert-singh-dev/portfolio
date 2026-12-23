@@ -2976,7 +2976,18 @@ section,
 .site-footer,
 .pin-spacer {
   position: relative;
+  z-index: 2;
+}
+
+/* ===== Floating 3D Code Model Canvas ===== */
+.floating-code-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   z-index: 1;
+  display: block;
+  pointer-events: none;
 }
 
 /* ===== Case Studies Section (WordPress Blog Slider) ===== */
